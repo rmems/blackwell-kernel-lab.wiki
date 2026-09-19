@@ -1,5 +1,7 @@
 # blackwell-kernel-lab wiki
 
+[![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/blackwell-kernel-lab?branch=main)
+
 **CUDA backend for [`rmems/agoge-forger`](https://github.com/rmems/agoge-forger)**
 — local LLM fine-tuning and training on the RTX 5080
 (Blackwell / `sm_120` / ~16 GB VRAM, CUDA 13.3, driver 610.x).
