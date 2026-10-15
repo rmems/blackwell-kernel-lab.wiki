@@ -1,64 +1,31 @@
 # Glossary
 
-Key terms used in `blackwell-kernel-lab`. Wording follows the repo's own
-docs; where a concept is not defined there, it is marked TBD.
-
 ## Hardware and toolchain
 
-- **Blackwell** — NVIDIA GPU architecture family. The lab targets the
-  consumer Blackwell card on this host; datacenter Blackwell (`sm_100`)
-  behavior is explicitly out of scope.
-- **sm_120** — compute capability 12.0 of the RTX 5080. All kernels and
-  measurements here target `sm_120`. Hard rule: `sm_120 ≠ sm_100` — do
-  not assume FA4, TMEM, `tcgen05`, or MIG.
-- **RTX 5080 / ShipOfTheseus** — the lab host: RTX 5080 with ~16 GB
-  VRAM, CUDA 13.3, driver 610.x. Self-hosted GitHub Actions runner
-  carries labels `self-hosted`, `Linux`, `X64`, `CUDA`.
-- **CUDA 13.3** — the CUDA toolkit version on this host. Official host
-  compiler range: GCC 6.x–15.x (host gcc 16+ is rejected without an
-  explicit opt-in flag).
-- **Headroom rule** — keep ≥ 2 GiB VRAM free on GPU 0 before any engine
-  measurement, training job, or GPU CI run. Training and GPU CI serialize.
-- **Green Context** — a CUDA driver-API mechanism for partitioning a
-  GPU's SMs into disjoint scheduling domains. Used in L2 experiments to
-  measure whether SM isolation protects a latency-sensitive kernel.
-  This host reports 84 SMs with an eight-SM minimum partition. (Not MIG.)
+- **Blackwell** — NVIDIA GPU architecture family. This lab targets the **consumer** Blackwell card on this host; datacenter Blackwell (`sm_100`) is out of scope.
+- **sm_120** — compute capability 12.0 (RTX 5080). Hard rule: `sm_120 ≠ sm_100` — no FA4, TMEM, `tcgen05`, or MIG assumptions.
+- **ShipOfTheseus / RTX 5080** — lab host: ~16 GB VRAM, CUDA 13.3, driver 610.x. Self-hosted Actions labels: `self-hosted`, `Linux`, `X64`, `CUDA`.
+- **Headroom rule** — keep ≥ 2 GiB free on GPU 0 before measurement, training, or GPU CI. Train and GPU CI serialize.
+- **Green Context** — CUDA driver-API SM partitioning (not MIG). Used in L2 (`bkl_green_ctx_bench`). This host reports 84 SMs, eight-SM minimum partition.
 
 ## Kernel layering
 
-- **L1 (engine CUDA paths)** — measure how existing engines use CUDA:
-  FlashAttention, CUDA graphs, quantized GEMM, prefix cache. Recipes live
-  in `recipes/`.
-- **L2 (host scheduling)** — Green Contexts, dual P/D queues; measured
-  with first-party benchmarks.
-- **L3 (first-party `.cu` / CUTLASS)** — new device code written in this
-  repo, only after L1 proves a gap. Lives under `kernels/`.
-- **Proven gap** — a measured shortfall of L1 engine paths that justifies
-  writing a first-party kernel. Without one, L3 work does not land.
+- **L1** — measure engine CUDA paths (FA, graphs, quant, prefix). Start here.
+- **L2** — host scheduling (Green Contexts, queues).
+- **L3** — first-party `.cu` / CUTLASS under `kernels/`, only after L1 proves a gap.
+- **Proven gap** — measured L1 shortfall that justifies writing device code.
 
 ## Engines and measurements
 
-- **Flash / fused attention (engine FA)** — attention fused inside the
-  inference engine under test (e.g. llama.cpp, Ollama). Distinct from
-  datacenter FA4 for `sm_100`, which does not apply here.
-- **CUDA graph** — a captured sequence of GPU work replayable with one
-  launch. The lab measures when capture amortizes on `sm_120`
-  (`bkl_graph_launch_bench`).
-- **Prefix / KV reuse** — reusing a previously computed KV cache when a
-  prompt starts with the same byte-stable prefix. Policy: keep stable
-  system/tool material first, put the varying task last, reuse only when
-  model, engine, context, options, and policy match.
-- **Q4 / NVFP4 / MXFP4** — 4-bit quantized weight paths measured as L1
-  levers. TBD: which exact formats are native on `sm_120` in current
-  engines.
-- **F0 correlation** — the training ↔ GPU-sample telemetry join for forge
-  track F0: versioned JSONL contract (`bkl.f0_correlation.v1`) joining
-  `agoge_marker` records (run id, phase, step) with `bkl_gpu_sample`
-  records by `agoge_run_id` plus monotonic time on one host.
-- **agoge-forger (the forge)** — the sibling repo that owns training
-  orchestration, datasets, and the SFT / QLoRA ladder. This lab is its
-  CUDA backend; the forge consumes it via the contract in
-  `docs/FORGE_CONSUME.md`.
-- **ci-gpu** — the self-hosted GPU CI workflow. Waits up to 10 minutes
-  for ≥ 2048 MiB free on GPU 0, then fails; 30-minute job timeout.
-  Markdown-only PRs skip the GPU host.
+- **Engine FA** — fused attention inside the engine under test (llama.cpp / Ollama). Not datacenter FA4.
+- **CUDA graph** — captured GPU work replayed with one launch (`bkl_graph_launch_bench`).
+- **Prefix / KV reuse** — reuse KV when the prompt shares a byte-stable prefix; keep stable system/tool material first.
+- **Q4 / NVFP4 / MXFP4** — 4-bit weight paths measured as L1 levers.
+- **v0.2.0** — active **release target** (not yet tagged): measured first-party operator with training-speed gains on MiniCPM5 **and** Granite. Tagged so far: `v0.1.0`.
+- **F0 correlation** — `bkl.f0_correlation.v1` JSONL join of Agoge markers and BKL GPU samples.
+- **agoge-forger (the forge)** — sibling training repo; consumes this lab via `docs/FORGE_CONSUME.md`.
+- **ci-gpu** — self-hosted GPU workflow; waits ≤10 min for ≥2048 MiB free; 30-minute job timeout.
+
+---
+
+*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`22cc4f3`](https://github.com/rmems/blackwell-kernel-lab/commit/22cc4f3a3c3b0b9a8042e85628e05be436e4846d) (tagged `v0.1.0`; release target `v0.2.0`).* 
