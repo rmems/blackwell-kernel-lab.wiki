@@ -23,9 +23,11 @@
 - **Q4 / NVFP4 / MXFP4** — 4-bit weight paths measured as L1 levers.
 - **v0.2.0** — active **release target** (not yet tagged): measured first-party operator with training-speed gains on MiniCPM5 **and** Granite. Tagged so far: `v0.1.0`.
 - **F0 correlation** — `bkl.f0_correlation.v1` JSONL join of Agoge markers and BKL GPU samples.
+- **F0 GPU sampler** — `tools/f0_gpu_sampler.py` (#65): per-run NVML sampler that writes `bkl_gpu_sample` rows for one `agoge_run_id`, then exits. Not a daemon. See [F0-GPU-Sampler](F0-GPU-Sampler).
+- **Overhead budget** — sampler `overhead_ok`: median `collect_duration_ns` ≤ 50 ms and ≤ 5% of `cadence_ms` (default 1000 ms).
 - **agoge-forger (the forge)** — sibling training repo; consumes this lab via `docs/FORGE_CONSUME.md`.
 - **ci-gpu** — self-hosted GPU workflow; waits ≤10 min for ≥2048 MiB free; 30-minute job timeout.
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`22cc4f3`](https://github.com/rmems/blackwell-kernel-lab/commit/22cc4f3a3c3b0b9a8042e85628e05be436e4846d) (tagged `v0.1.0`; release target `v0.2.0`).* 
+*Refreshed 2026-10-22 by Wiki Keeper (Grok Bot) from code at `main` @ [`853a2fb`](https://github.com/rmems/blackwell-kernel-lab/commit/853a2fb) (tagged `v0.1.0`; release target `v0.2.0`).* 

@@ -48,6 +48,7 @@ Outputs under `results/` (gitignored).
 ```bash
 python3 tools/test_gpu_ci_policy.py
 python3 tools/test_publish_gpu_validation.py
+python3 tools/check_f0_gpu_sampler.py   # F0 sampler against NVML fakes
 # F0 validators — see docs/f0-*.md and fixtures/
 ```
 
@@ -60,13 +61,16 @@ python3 tools/test_publish_gpu_validation.py
 - `recipes/kernel-ablation.md`
 - `recipes/compute-sanitizer.md`
 - `recipes/f0-nvml-capability.md`
+- `recipes/f0-gpu-sampler.md` — per-run NVML sampler around a MiniCPM5 canary ([F0-GPU-Sampler](F0-GPU-Sampler))
+- `recipes/wsl-gpu-runner.md` — register the ShipOfTheseus runner inside WSL2 Ubuntu 24.04
 
 ## Next steps
 
 - [Architecture](Architecture) — L1/L2/L3, forge boundary, F0, CI  
+- [F0-GPU-Sampler](F0-GPU-Sampler) — per-run GPU sampling for Agoge runs
 - [Glossary](Glossary) — terminology  
 - Repo docs: `docs/KERNELS.md`, `docs/RELEASE_V0_2_0.md`, `docs/FORGE_CONSUME.md`
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`22cc4f3`](https://github.com/rmems/blackwell-kernel-lab/commit/22cc4f3a3c3b0b9a8042e85628e05be436e4846d) (tagged `v0.1.0`; release target `v0.2.0`).* 
+*Refreshed 2026-10-22 by Wiki Keeper (Grok Bot) from code at `main` @ [`853a2fb`](https://github.com/rmems/blackwell-kernel-lab/commit/853a2fb) (tagged `v0.1.0`; release target `v0.2.0`).* 

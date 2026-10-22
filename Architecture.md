@@ -9,7 +9,8 @@ docs/           Mission, hardware baseline, train-fit, kernel layering, CI, forg
 fixtures/       CPU JSONL fixtures (F0 Agoge ↔ BKL correlation; NVML/efficiency)
 recipes/        Human-run kernel measurement playbooks
 kernels/        First-party CUDA workspace (sm_120) — L3 `.cu` + L2 green-ctx bench
-tools/          CPU validators (correlation, NVML capability, GPU CI policy, efficiency)
+tools/          CPU validators (correlation, clock skew, NVML capability, GPU CI policy, efficiency) + F0 GPU sampler
+scripts/        setup-wsl-gpu-runner.sh (WSL2 self-hosted runner registration)
 results/        Kernel measurement outputs (gitignored)
 ```
 
@@ -80,16 +81,27 @@ Do **not** grow a second first-party CUDA tree under `agoge-forger/cuda/`.
 
 Versioned JSONL (`bkl.f0_correlation.v1` in `docs/f0-correlation-schema.md`): Agoge emits `agoge_marker`; this lab emits `bkl_gpu_sample` + `bkl_clock_skew`. Join by `agoge_run_id` + monotonic time. Related: `bkl.f0_capability.v1` (NVML), `bkl.f0_efficiency.v1` (tokens/s, step-time, VRAM/power summaries). CPU tools under `tools/`; fixtures under `fixtures/`.
 
+The lab-side rows come from the per-run sampler `tools/f0_gpu_sampler.py` (#65, `853a2fb`): `start` / `stop` / `run` around one Agoge run, NVML only, refusing below 2048 MiB free or off compute 12.0, writing `capability.json`, `samples.jsonl`, `clock-skew.json`, and `overhead.json` under `results/f0-sampler/<run_id>/`. There is still no permanent collector. See [F0-GPU-Sampler](F0-GPU-Sampler).
+
+```mermaid
+flowchart LR
+    A["Agoge trainer<br/>agoge-markers.jsonl"] --> J["check_f0_correlation.py<br/>join by agoge_run_id + monotonic time"]
+    S["f0_gpu_sampler.py<br/>samples.jsonl + clock-skew.json"] --> J
+    N["NVML<br/>nvml_live.py"] --> S
+    J --> E["summarize_f0_efficiency.py<br/>bkl.f0_efficiency.v1"]
+```
+
 ## CI split
 
 | Workflow | Runner | Purpose |
 |----------|--------|---------|
-| `ci-cpu.yml` | `ubuntu-latest` | Kernel-tree checks, CUDA-disabled configure, F0 validators |
-| `ci-gpu.yml` | Self-hosted ShipOfTheseus (`self-hosted`, `Linux`, `X64`, `CUDA`) | GPU probe + `sm_120` build/smoke; waits ≤10 min for ≥2048 MiB free |
+| `ci-cpu.yml` | `ubuntu-latest` | Kernel-tree checks, CUDA-disabled configure, F0 validators (correlation, clock skew, efficiency, NVML capability, GPU sampler fakes), GPU-CI policy tests |
+| `ci-gpu.yml` | Hosted change/trust gate on `ubuntu-latest`; conditional self-hosted ShipOfTheseus (`self-hosted`, `Linux`, `X64`, `CUDA`) | Always reports `GPU validation`; relevant changes need GPU probe + `sm_120` build/smoke; waits ≤10 min for ≥2048 MiB free |
+| `ci-lint.yml` | `ubuntu-latest` | actionlint + shellcheck on `recipes/scripts/*.sh`, `kernels/tools/*.sh`, and (since #65) `scripts/*.sh` |
 
-Markdown-only PRs skip the GPU host. Fork PRs never run on the GPU host. Compute Sanitizer is opt-in (`ci-gpu-sanitizer`).
+The ShipOfTheseus runner can also live in WSL2 Ubuntu 24.04 on the RTX 5080 PC, registered by `scripts/setup-wsl-gpu-runner.sh` with the same labels and the Windows driver only (it refuses Linux NVIDIA driver packages and anything other than compute 12.0); `nvcc` and GCC 6–15 must still be installed in the distro (`recipes/wsl-gpu-runner.md`, #65). Markdown-only PRs skip the GPU host. Fork PRs never run on the GPU host. Compute Sanitizer is opt-in (`ci-gpu-sanitizer`).
 
-## Release posture @ 22cc4f3
+## Release posture @ 853a2fb
 
 - **Tagged:** `v0.1.0` (M0).  
 - **Active target:** v0.2.0 — profile MiniCPM5 + Granite, freeze one justified operator, implement/package, integrate in Agoge, qualify, tag. Historical L1 inference / synthetic L2/L3 results are context, not proof of that gate.  
@@ -97,4 +109,4 @@ Markdown-only PRs skip the GPU host. Fork PRs never run on the GPU host. Compute
 
 ---
 
-*Refreshed 2026-10-15 by Wiki Keeper (Grok Bot) from code at `main` @ [`22cc4f3`](https://github.com/rmems/blackwell-kernel-lab/commit/22cc4f3a3c3b0b9a8042e85628e05be436e4846d) (tagged `v0.1.0`; release target `v0.2.0`).* 
+*Refreshed 2026-10-22 by Wiki Keeper (Grok Bot) from code at `main` @ [`853a2fb`](https://github.com/rmems/blackwell-kernel-lab/commit/853a2fb) (tagged `v0.1.0`; release target `v0.2.0`).* 
