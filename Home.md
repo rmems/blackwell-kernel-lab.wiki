@@ -12,7 +12,6 @@ This repo owns GPU kernels and engine CUDA-path measurements. The forge owns the
 |--|--|
 | **Tagged so far** | [`v0.1.0`](https://github.com/rmems/blackwell-kernel-lab/releases/tag/v0.1.0) (M0 closed) |
 | **Release target** | **v0.2.0** — measured first-party CUDA operator consumed by Agoge on **both MiniCPM5 and Granite 4.1** ([docs/RELEASE_V0_2_0.md](https://github.com/rmems/blackwell-kernel-lab/blob/main/docs/RELEASE_V0_2_0.md)) |
-| **Tip (main)** | [`853a2fb`](https://github.com/rmems/blackwell-kernel-lab/commit/853a2fb) — *feat: add bounded low-overhead GPU sampling for Agoge runs (#53) (#65)* |
 | **Host** | ShipOfTheseus · RTX 5080 · ~16 GB GDDR7 · CUDA 13.3 |
 | **License** | see `LICENSE` |
 | **Repo** | https://github.com/rmems/blackwell-kernel-lab |
@@ -38,4 +37,9 @@ Forge integration without copying `.cu`: [docs/FORGE_CONSUME.md](https://github.
 
 ---
 
-*Refreshed 2026-10-22 by Wiki Keeper (Grok Bot) from code at `main` @ [`853a2fb`](https://github.com/rmems/blackwell-kernel-lab/commit/853a2fb) (tagged `v0.1.0`; release target `v0.2.0`).* 
+## Refresh references
+
+- Wiki updates by Codex (OpenAI).
+- [Source revision checked](https://github.com/rmems/blackwell-kernel-lab/tree/5a8598b227925b7ebe0143dd49cd40f8efd10f49).
+- [Devin DeepWiki](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/blackwell-kernel-lab?branch=main).
+- [F0 evidence bundle assembly and verification](F0-GPU-Sampler#assemble-and-verify-an-f0-evidence-bundle).

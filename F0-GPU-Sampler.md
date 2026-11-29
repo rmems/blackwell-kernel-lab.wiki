@@ -95,4 +95,15 @@ python3 tools/check_f0_gpu_sampler.py
 
 ---
 
-*Written 2026-10-22 by Wiki Keeper (Grok Bot) from code at `main` @ [`853a2fb`](https://github.com/rmems/blackwell-kernel-lab/commit/853a2fb).*
+## Assemble and verify an F0 evidence bundle
+
+```bash
+python3 tools/f0_bundle.py assemble --sampler-dir <sampler-dir> --agoge-run-dir <agoge-run-dir>
+python3 tools/f0_bundle.py verify --bundle-dir <sampler-dir>
+```
+
+The assembler binds the sampler evidence to one completed Agoge training run and writes `efficiency.json`, `efficiency.md`, and `bundle.json`. The manifest records input and summary digests, workload identity, source revisions, cadence, and overhead. Verification recomputes the report. Both commands fail if any required gate fails.
+
+The profile-window join checks the training phase, host, and GPU identity. When `step_end` markers exist, the step-time calculation uses `train_start` and `step_end` boundaries so adjacent begin/end notifications do not become extra steps. The fixture suite exercises these gates on CPU.
+
+[Correlation and qualification contract](https://github.com/rmems/blackwell-kernel-lab/blob/5a8598b227925b7ebe0143dd49cd40f8efd10f49/docs/f0-correlation-schema.md) | [Efficiency metrics](https://github.com/rmems/blackwell-kernel-lab/blob/5a8598b227925b7ebe0143dd49cd40f8efd10f49/docs/f0-efficiency-metrics.md) | [Bundle fixture checks](https://github.com/rmems/blackwell-kernel-lab/blob/5a8598b227925b7ebe0143dd49cd40f8efd10f49/tools/check_f0_bundle.py)
